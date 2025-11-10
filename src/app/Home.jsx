@@ -1,11 +1,12 @@
-import { Suspense, use, ViewTransition } from "react";
+import { Suspense } from "react";
 import * as Design from "@/design";
 import { useRouter } from "@/router/index.jsx";
 import * as data from "@/data/index.js";
+import { __use } from "@/lib/use";
 
 function Lesson({ item, completeAction }) {
-  async function action() {
-    await completeAction(item.id);
+  function action() {
+    completeAction(item.id);
   }
   return (
     <Design.LessonCard item={item}>
@@ -36,40 +37,26 @@ function LessonList({ tab, search, completeAction }) {
    * The use(data.getLessons(...)) call here will suspend the component
    * until the promise resolves, then return the resolved data.
    */
-  const lessons = use(data.getLessons(tab, search));
+  const lessons = __use(data.getLessons(tab, search));
 
   if (lessons.length === 0) {
-    return (
-      <ViewTransition key="empty" default="none" enter="auto" exit="auto">
-        <Design.EmptyList />
-      </ViewTransition>
-    );
+    return <Design.EmptyList />;
   }
 
   return (
     /**
-     * This ViewTransition will cross-fade results to No Results.
      */
-    <ViewTransition key="results" default="none" enter="auto" exit="auto">
-      <Design.List>
-        {lessons.map((item) => (
-          /**
-           * This ViewTransition will animate unique items in the list.
-           * For example, when searching, existing items will "move" to
-           * their new positions, and new items will fade in. Items that
-           * are no longer in the list will fade out.
-           */
-          <ViewTransition key={item.id}>
-            <Lesson
-              id={item.id}
-              lessons={lessons}
-              item={item}
-              completeAction={completeAction}
-            />
-          </ViewTransition>
-        ))}
-      </Design.List>
-    </ViewTransition>
+    <Design.List>
+      {lessons.map((item) => (
+        <Lesson
+          id={item.id}
+          lessons={lessons}
+          item={item}
+          key={item.id}
+          completeAction={completeAction}
+        />
+      ))}
+    </Design.List>
   );
 }
 
@@ -114,26 +101,24 @@ export default function Home() {
   return (
     <>
       {/*
-         Design.SearchInput is using the action prop pattern to automatically 
-         show a loading state while the action is pending (delayed by 1.5s).
-         The input state is updated with useOptimistic so it updates immediately
-         while the transition to the new URL is pending.
-      */}
+          Design.SearchInput is using the action prop pattern to automatically 
+          show a loading state while the action is pending (delayed by 1.5s).
+        */}
       <Design.SearchInput value={search} changeAction={searchAction} />
       {/*
-         Design.TabList is using the action prop pattern to optimistically 
-         update the selected tab while the action is pending. If the action 
-         takes longer than 150ms, it automatically shows a loading state on
-         the tab, so the user knows their optimistic tab is still loading.
-      */}
+          Design.TabList is using the action prop pattern to optimistically 
+          update the selected tab while the action is pending. If the action 
+          takes longer than 150ms, it automatically shows a loading state on
+          the tab, so the user knows their optimistic tab is still loading.
+        */}
       <Design.TabList activeTab={tab} changeAction={tabAction}>
         {/*
-           This fallback will be shown when the LessonList suspends initially.
-           It will not be show again, like when switching tabs or searching,
-           because those updates are wrapped in transitions. Instead of showing
-           the fallback again, the list will be updated in the background and
-           the optimistic/pending states will be used to show loading instead.
-        */}
+            This fallback will be shown when the LessonList suspends initially.
+            It will not be show again, like when switching tabs or searching,
+            because those updates are wrapped in transitions. Instead of showing
+            the fallback again, the list will be updated in the background and
+            the optimistic/pending states will be used to show loading instead.
+          */}
         <Suspense fallback={<Design.FallbackList />}>
           <LessonList
             tab={tab}

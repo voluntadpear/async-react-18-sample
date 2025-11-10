@@ -6,17 +6,19 @@ import {
 import { SearchIcon } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import ButtonShimmer from "./ButtonShimmer.jsx";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export default function SearchInput({ value, changeAction }) {
-  const [inputValue, setInputValue] = useOptimistic(value);
-  const isPending = inputValue !== value;
+  const [currentValue, setCurrentValue] = useState(value);
+
   function handleChange(e) {
-    const newValue = e.target.value;
-    startTransition(async () => {
-      setInputValue(newValue);
-      await changeAction(newValue);
+    const newValue = e.target.value
+
+    setCurrentValue(newValue);
+
+    startTransition(() => {
+      changeAction(newValue);
     });
   }
 
@@ -25,7 +27,7 @@ export default function SearchInput({ value, changeAction }) {
       <InputGroup className="relative overflow-hidden">
         <InputGroupInput
           placeholder="Search..."
-          value={inputValue}
+          value={currentValue}
           onChange={handleChange}
         />
         <InputGroupAddon>
@@ -33,11 +35,11 @@ export default function SearchInput({ value, changeAction }) {
         </InputGroupAddon>
         <InputGroupAddon
           align="inline-end"
-          className={cn("pending", { "isPending long": isPending })}
+          className={cn("pending")}
         >
           <Spinner />
         </InputGroupAddon>
-        <ButtonShimmer isPending={isPending} long />
+        <ButtonShimmer long />
       </InputGroup>
     </div>
   );

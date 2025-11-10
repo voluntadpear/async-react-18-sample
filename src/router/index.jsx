@@ -1,11 +1,10 @@
 import {
   useState,
   createContext,
-  use,
+  useContext,
   useLayoutEffect,
   useEffect,
   startTransition,
-  addTransitionType,
 } from "react";
 import { revalidate } from "../data/index.js";
 
@@ -63,8 +62,6 @@ function NavigationRouter({ children }) {
       if (!event.canIntercept) {
         return;
       }
-      const navigationType = event.navigationType;
-      const previousIndex = window.navigation.currentEntry.index;
       const currURL = new URL(location.href);
       const newURL = new URL(event.destination.url);
 
@@ -79,16 +76,6 @@ function NavigationRouter({ children }) {
         handler() {
           let promise;
           startTransition(() => {
-            addTransitionType("navigation-" + navigationType);
-            if (navigationType === "traverse") {
-              // For traverse types it's useful to distinguish going back or forward.
-              const nextIndex = event.destination.index;
-              if (nextIndex > previousIndex) {
-                addTransitionType("navigation-forward");
-              } else if (nextIndex < previousIndex) {
-                addTransitionType("navigation-back");
-              }
-            }
             promise = new Promise((resolve) => {
               setRouterState({
                 url: newURL.pathname,
@@ -116,7 +103,7 @@ function NavigationRouter({ children }) {
   }, [pendingNav]);
 
   return (
-    <RouterContext
+    <RouterContext.Provider
       value={{
         url: routerState.url,
         search: routerState.search,
@@ -128,7 +115,7 @@ function NavigationRouter({ children }) {
       }}
     >
       {children}
-    </RouterContext>
+    </RouterContext.Provider>
   );
 }
 
@@ -222,7 +209,7 @@ function HistoryRouter({ children }) {
   }, [pendingNav]);
 
   return (
-    <RouterContext
+    <RouterContext.Provider
       value={{
         url: routerState.url,
         search: routerState.search,
@@ -232,7 +219,7 @@ function HistoryRouter({ children }) {
       }}
     >
       {children}
-    </RouterContext>
+    </RouterContext.Provider>
   );
 }
 
@@ -254,7 +241,7 @@ const RouterContext = createContext({
 // eslint-disable-next-line react-refresh/only-export-components
 // TODO: fix this - not sure why I can't export a hook with this rule.
 export function useRouter() {
-  return use(RouterContext);
+  return useContext(RouterContext);
 }
 
 function parseSearchParams(queryString) {

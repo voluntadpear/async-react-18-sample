@@ -1,22 +1,20 @@
-import { startTransition } from "react";
+import { useTransition } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components//ui/tabs";
 import ButtonShimmer from "./ButtonShimmer.jsx";
-import { useOptimistic } from "react";
 
 export default function TabList({ activeTab, changeAction, children }) {
-  const [optimisticTab, setActiveTab] = useOptimistic(activeTab);
-
+  const [isPending, startTransition] = useTransition();
+  
   function onTabClick(newValue) {
-    startTransition(async () => {
-      setActiveTab(newValue);
-      await changeAction(newValue);
+    startTransition(() => {
+      changeAction(newValue);
     });
   }
-  const isPending = optimisticTab !== activeTab;
+
   return (
     <Tabs
       activationMode="manual"
-      value={optimisticTab}
+      value={activeTab}
       onValueChange={onTabClick}
       className="relative w-full h-full"
     >
@@ -24,15 +22,15 @@ export default function TabList({ activeTab, changeAction, children }) {
         <TabsList className="w-full">
           <TabsTrigger value="all" className="relative overflow-hidden">
             All
-            <ButtonShimmer isPending={isPending && optimisticTab === "all"} />
+            <ButtonShimmer isPending={isPending} />
           </TabsTrigger>
           <TabsTrigger value="wip" className="relative overflow-hidden">
             In Progress
-            <ButtonShimmer isPending={isPending && optimisticTab === "wip"} />
+            <ButtonShimmer isPending={isPending} />
           </TabsTrigger>
           <TabsTrigger value="done" className="relative overflow-hidden">
             Complete
-            <ButtonShimmer isPending={isPending && optimisticTab === "done"} />
+            <ButtonShimmer isPending={isPending} />
           </TabsTrigger>
         </TabsList>
       </div>

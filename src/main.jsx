@@ -1,4 +1,4 @@
-import React, { ViewTransition } from "react";
+import React from "react";
 import { createRoot } from "react-dom/client";
 
 import "./index.css";
@@ -40,14 +40,11 @@ function AppRouter() {
   return (
     <>
       {url === "/" && (
-        <ViewTransition key={url} default="none" enter="auto" exit="auto">
           <Layout heading={<div>Course Lessons</div>}>
             <Home />
           </Layout>
-        </ViewTransition>
       )}
       {url === "/login" && (
-        <ViewTransition key={url} default="none" enter="auto" exit="auto">
           <Layout>
             <div className="flex flex-col gap-6 p-12">
               <Card className="border-none">
@@ -55,7 +52,6 @@ function AppRouter() {
               </Card>
             </div>
           </Layout>
-        </ViewTransition>
       )}
     </>
   );
